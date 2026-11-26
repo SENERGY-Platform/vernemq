@@ -10,6 +10,12 @@ ENV VERNEMQ=/opt/vernemq
 RUN git clone https://github.com/vernemq/vernemq.git $VERNEMQ
 WORKDIR /opt/vernemq
 RUN git checkout tags/2.2.0
+# hackney before 4.8.0 lets the pool keepalive timer close a reused webhook connection
+# under the request. auth_on_publish then fails with invalid_state and the client is
+# disconnected (benoitc/hackney#934). 4.10.1 is the version upstream VerneMQ pins.
+RUN sed -i 's/{hackney, "4.7.2"}/{hackney, "4.10.1"}/' apps/vmq_webhooks/rebar.config apps/vmq_diversity/rebar.config && \
+    grep -q '{hackney, "4.10.1"}' apps/vmq_webhooks/rebar.config && \
+    ./rebar3 upgrade hackney
 RUN make rel
 
 FROM debian:bookworm-slim

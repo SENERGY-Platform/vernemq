@@ -1,9 +1,9 @@
-FROM erlang:27 AS plugin
+FROM erlang:29 AS plugin
 COPY ./env_api_key_plugin /opt/env_api_key_plugin
 WORKDIR /opt/env_api_key_plugin
 RUN rebar3 compile
 
-FROM erlang:27 AS builder
+FROM erlang:29 AS builder
 RUN apt-get update -y
 RUN apt-get install -y libsnappy-dev
 ENV VERNEMQ=/opt/vernemq
